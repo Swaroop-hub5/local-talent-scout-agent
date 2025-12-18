@@ -1,0 +1,58 @@
+services:
+  # 1. Database
+  db:
+    image: ankane/pgvector:latest
+    container_name: talent_scout_db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    networks:
+      - talent_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Observability
+  langfuse:
+    image: langfuse/langfuse:latest
+    container_name: talent_scout_observability
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/langfuse_db
+      - NEXTAUTH_SECRET=mysecret
+      - SALT=mysalt
+      - NEXTAUTH_URL=http://localhost:3000
+    ports:
+      - "3000:3000"
+    networks:
+      - talent_net
+
+  # 3. LLM (CPU Mode)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: talent_scout_llm
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - talent_net
+    # NO GPU CONFIGURATION HERE
+
+volumes:
+  postgres_data:
+  ollama_data:
+
+networks:
+  talent_net:
+    driver: bridge
