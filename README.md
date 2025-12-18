@@ -15,16 +15,16 @@ It uses a **Retrieval-Augmented Generation (RAG)** architecture to search a loca
 ## 🏗️ Architecture
 ```mermaid
 graph TD
-    User[User (Browser)] -->|Chat Interface| UI[Streamlit App]
-    UI -->|Invokes| Agent[LangGraph Agent]
+    User["User (Browser)"] -->|Chat Interface| UI["Streamlit App"]
+    UI -->|Invokes| Agent["LangGraph Agent"]
     
     subgraph "The Brain (Local Docker)"
-        Agent -->|Reasoning| LLM[Ollama (Llama 3.2)]
+        Agent -->|Reasoning| LLM["Ollama (Llama 3.2)"]
     end
     
     subgraph "Tools & Memory"
-        Agent -->|Vector Search| DB[(Postgres + pgvector)]
-        Agent -->|Action| Email[Email Drafter Tool]
+        Agent -->|Vector Search| DB[("Postgres + pgvector")]
+        Agent -->|Action| Email["Email Drafter Tool"]
     end
     
     DB -->|Returns Profiles| Agent
